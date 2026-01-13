@@ -1,0 +1,72 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "boundary-1",
+        "name": "Batas Kabupaten Kayong Utara (contoh)",
+        "category": "Boundary",
+        "description": "Polygon batas administratif Kayong Utara (contoh). Ganti dengan shapefile/batas resmi.",
+        "source": "Contoh"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [109.55, -0.65],
+            [110.05, -0.65],
+            [110.05, -1.15],
+            [109.55, -1.15],
+            [109.55, -0.65]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "culture-1",
+        "name": "Rumah Adat Dayak (contoh)",
+        "category": "Rumah Adat",
+        "description": "Contoh rumah adat tradisional masyarakat Dayak di wilayah Kayong Utara. Foto dan detail harus dilengkapi hasil survei.",
+        "photos": [],
+        "source": "Wawancara lokal (contoh)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [109.78, -0.92]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "culture-2",
+        "name": "Tempat Upacara Adat (contoh)",
+        "category": "Upacara",
+        "description": "Lokasi tradisional tempat pelaksanaan upacara adat tertentu. Harap konfirmasi pengguna lokal sebelum publikasi.",
+        "photos": [],
+        "source": "Dokumentasi desa (contoh)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [109.70, -0.98]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "culture-3",
+        "name": "Sentra Kerajinan Tenun (contoh)",
+        "category": "Kerajinan",
+        "description": "Kelompok pengrajin tenun tradisional. Dapat ditambahkan info produk, kontak pemasaran, dan foto.",
+        "photos": [],
+        "source": "Dinas Kebudayaan (contoh)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [109.63, -1.02]
+      }
+    }
+  ]
+}

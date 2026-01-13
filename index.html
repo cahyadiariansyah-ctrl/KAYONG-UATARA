@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Peta Adat Budaya - Kayong Utara (Prototipe)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <h1>Peta Adat Budaya<br><small>Kayong Utara</small></h1>
+      <input id="search" placeholder="Cari nama..." />
+      <div id="filters">
+        <label><input type="checkbox" data-cat="Rumah Adat" checked /> Rumah Adat</label>
+        <label><input type="checkbox" data-cat="Upacara" checked /> Upacara</label>
+        <label><input type="checkbox" data-cat="Kerajinan" checked /> Kerajinan</label>
+        <label><input type="checkbox" data-cat="Situs Sejarah" checked /> Situs Sejarah</label>
+      </div>
+      <h2>Daftar Lokasi</h2>
+      <ul id="list"></ul>
+      <p class="small">Demo: data contoh. Ganti file <code>data/kayong_utara_cultural.geojson</code> dengan hasil survei atau API.</p>
+    </aside>
+    <main id="map"></main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([ -0.9, 109.8 ], 10);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let geojsonLayer;
+    let allFeatures = [];
+
+    function styleFeature(feature) {
+      if (feature.geometry.type === 'Polygon' || feature.geometry.type === 'MultiPolygon') {
+        return {color: '#ff7800', weight: 2, fillOpacity: 0.1};
+      }
+      return {};
+    }
+
+    function onEachFeature(feature, layer) {
+      let props = feature.properties || {};
+      let html = `<strong>${props.name || 'Tanpa Nama'}</strong><br/>
+                  <em>${props.category || 'Lainnya'}</em><br/>
+                  <p>${(props.description||'').slice(0,300)}</p>`;
+      if (props.photos && props.photos.length) {
+        html += `<div class="thumbs">` + props.photos.map(u=>`<img src="${u}" alt="${props.name}" />`).join('') + `</div>`;
+      }
+      if (props.source) html += `<p><small>Sumber: ${props.source}</small></p>`;
+      layer.bindPopup(html);
+    }
+
+    async function loadData() {
+      const res = await fetch('data/kayong_utara_cultural.geojson');
+      const gj = await res.json();
+      allFeatures = gj.features || [];
+
+      if (geojsonLayer) geojsonLayer.remove();
+      geojsonLayer = L.geoJSON(gj, {
+        style: styleFeature,
+        pointToLayer: (f, latlng) => {
+          const cat = (f.properties && f.properties.category) || '';
+          const color = {
+            'Rumah Adat':'#2b8cbe',
+            'Upacara':'#7b3294',
+            'Kerajinan':'#e6550d',
+            'Situs Sejarah':'#31a354'
+          }[cat] || '#636363';
+          return L.circleMarker(latlng, {radius:8, fillColor: color, color:'#000', weight:1, fillOpacity:0.9});
+        },
+        onEachFeature
+      }).addTo(map);
+
+      // fit bounds if polygon present
+      const layerBounds = geojsonLayer.getBounds();
+      if (layerBounds.isValid()) map.fitBounds(layerBounds.pad(0.2));
+
+      renderList(allFeatures);
+    }
+
+    function renderList(features) {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      features.forEach((f, idx) => {
+        const li = document.createElement('li');
+        li.textContent = `${f.properties.name} — ${f.properties.category}`;
+        li.onclick = () => {
+          const layer = geojsonLayer.getLayers().find(l => {
+            return l.feature && l.feature.properties && l.feature.properties.id === f.properties.id;
+          });
+          if (layer) map.fitBounds(layer.getBounds ? layer.getBounds() : layer.getLatLng().toBounds(200), {maxZoom:16});
+          if (layer && layer.openPopup) layer.openPopup();
+        };
+        list.appendChild(li);
+      });
+    }
+
+    function applyFilters() {
+      const checked = Array.from(document.querySelectorAll('#filters input[type=checkbox]:checked'))
+        .map(i=>i.dataset.cat);
+      const kw = document.getElementById('search').value.trim().toLowerCase();
+      const filtered = allFeatures.filter(f => {
+        const cat = (f.properties && f.properties.category) || '';
+        const name = (f.properties && f.properties.name || '').toLowerCase();
+        if (!checked.includes(cat)) return false;
+        if (kw && !name.includes(kw)) return false;
+        return true;
+      });
+      // create new GeoJSON for layer
+      const gj = {type:'FeatureCollection', features: filtered};
+      if (geojsonLayer) geojsonLayer.remove();
+      geojsonLayer = L.geoJSON(gj, {
+        style: styleFeature,
+        pointToLayer: (f, latlng) => L.circleMarker(latlng, {radius:8, fillColor:'#ff6347', color:'#000', weight:1, fillOpacity:0.9}),
+        onEachFeature
+      }).addTo(map);
+      renderList(filtered);
+    }
+
+    document.getElementById('search').addEventListener('input', applyFilters);
+    document.querySelectorAll('#filters input[type=checkbox]').forEach(i => i.addEventListener('change', applyFilters));
+
+    loadData();
+  </script>
+</body>
+</html>
